@@ -1,16 +1,7 @@
-import { SignalRProvider } from "./providers/SignalRProvider";
-
-
+import NivelFacil from "./modules/partida/pages/Facil";
 
 function App() {
-  
-
-  return (
-    <SignalRProvider>
-      <App />
-    </SignalRProvider>
-
-  );
+  return <NivelFacil />;
 }
 
 export default App;
