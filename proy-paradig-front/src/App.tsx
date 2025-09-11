@@ -1,4 +1,4 @@
-import NivelFacil from "./modules/partida/pages/Facil";
+import NivelFacil from "./modules/partida/pages/nivelFacil";
 
 function App() {
   return <NivelFacil />;
