@@ -1,4 +1,3 @@
-// src/pages/LobbyPage.tsx
 import { useParams } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
