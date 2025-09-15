@@ -1,0 +1,53 @@
+// src/pages/LobbyPage.tsx
+import { useParams } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+
+export default function LobbyPage() {
+  const { salaId } = useParams({ from: '/lobby/$salaId' });
+  const [jugadores, setJugadores] = useState<string[]>([]);
+
+  useEffect(() => {
+    // Aquí iría una llamada al backend o suscripción por SignalR
+    setJugadores(['Tú']); // Simulación por ahora
+  }, [salaId]);
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 px-4 text-center">
+     
+      <h1 className="text-4xl font-extrabold text-gray-800 mb-6 drop-shadow-md">
+        Sala de Espera
+      </h1>
+
+    
+      <div className="bg-gray-900 text-white font-mono text-lg px-6 py-3 rounded-xl shadow-lg mb-6 tracking-widest select-all">
+        Código de Sala: {salaId}
+      </div>
+
+      
+      <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-6 mb-6 border border-gray-200">
+        <h2 className="text-xl font-semibold text-gray-700 mb-4">
+          
+        </h2>
+        {jugadores.length > 0 ? (
+          <ul className="space-y-2">
+            {jugadores.map((nombre, i) => (
+              <li
+                key={i}
+                className="bg-gray-100 text-gray-800 px-4 py-2 rounded-md shadow-sm"
+              >
+                👤 {nombre}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-gray-400 italic">Aún no hay jugadores.</p>
+        )}
+      </div>
+
+      
+      <p className="text-gray-500 text-lg animate-pulse">
+        Esperando a más jugadores...
+      </p>
+    </div>
+  );
+}

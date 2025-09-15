@@ -2,7 +2,7 @@ import  axios  from "axios";
 
 
 const api = axios.create ({
-    baseURL: 'https://localhost:7132/',
+    baseURL: 'http://localhost:5069/',
     timeout: 5000,
     
 })
