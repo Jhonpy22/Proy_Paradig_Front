@@ -1,4 +1,3 @@
-// src/pages/HomePage.tsx
 import { Link } from '@tanstack/react-router';
 
 export default function HomePage() {
