@@ -1,7 +1,8 @@
-import NivelFacil from "./modules/partida/pages/nivelFacil";
+import NivelFacil from "./modules/partida/pages/Facil";
+import LobbyPage from "./modules/sala/pages/LobbyPage";
 
 function App() {
-  return <NivelFacil />;
+  return <LobbyPage />;
 }
 
 export default App;
