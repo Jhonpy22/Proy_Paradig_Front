@@ -1,8 +1,8 @@
-import api from "../../../api/apiConfig";
+import { api } from "../../../api/apiConfig";
 
 export interface CrearSalaRequest {
   nombreJugador: string;
-  maxJugadores: number; 
+  maxJugadores: number;
 }
 
 export const crearSala = async (payload: CrearSalaRequest) => {
@@ -10,12 +10,10 @@ export const crearSala = async (payload: CrearSalaRequest) => {
   return data;
 };
 
-
-
 export async function unirseSala(data: {
   nombreJugador: string;
   codigoIngreso: string;
 }) {
-  const response = await api.post("/api/salas/unirse", data); 
+  const response = await api.post("/api/salas/unirse", data);
   return response.data;
 }

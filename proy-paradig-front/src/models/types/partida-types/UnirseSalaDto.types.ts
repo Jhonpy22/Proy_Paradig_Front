@@ -1,4 +1,4 @@
 export interface UnirseSalaRequest {
-    codigoIngreso: string;
-    nombreJugador: string;
+  codigoIngreso: string;
+  nombreJugador: string;
 }
