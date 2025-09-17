@@ -10,7 +10,7 @@ export const getHubConnection = (): HubConnection => {
   if (!connection) {
     connection = new HubConnectionBuilder()
       .withUrl("https://localhost:7132/hubs/game", {
-        withCredentials: true,
+        withCredentials: false,
       })
       .configureLogging(LogLevel.Information)
       .withAutomaticReconnect()
