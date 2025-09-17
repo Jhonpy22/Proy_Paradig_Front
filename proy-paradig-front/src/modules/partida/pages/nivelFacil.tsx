@@ -2,9 +2,9 @@ import Carts from "../hooks/carts";
 import { useGetPartida } from "../hooks/usePartida";
 
 const NivelFacil = () => {
-  const { data: partida } = useGetPartida(1);
-  console.log("Datos de la partida:", partida);
-  const cantidadJugadores = partida?.jugadores?.length ?? 0;
+  //const { data: partida } = useGetPartida(2);
+  //console.log("Datos de la partida:", partida);
+  //const cantidadJugadores = partida?.jugadores?.length ?? 0;
 
   const frutas = [
     "Manzana",
@@ -21,8 +21,8 @@ const NivelFacil = () => {
     "Fresa",
     "Guayaba",
     "Guayaba",
-    "Higo",
-    "Higo",
+    "Pera",
+    "Pera",
   ];
 
   function shuffleArray(array: string[]) {
@@ -57,15 +57,11 @@ const NivelFacil = () => {
             {/* Nivel */}
             <div className="hover:scale-110 flex flex-col items-center justify-center bg-gray-700 rounded-xl px-4 py-2 shadow-md">
               <h1 className="text-lg font-bold text-green-400">Nivel Fácil</h1>
-              <p className="text-sm text-gray-400">Bienvenido al nivel fácil</p>
+              <p className="text-sm text-gray-400">4X2</p>
             </div>
 
             {/* dificultad */}
             <div className="flex flex-col text-gray-300 text-right">
-              <h1>
-                ⚡ Dificultad:{" "}
-                <span className="font-bold text-green-400">Fácil</span>
-              </h1>
               <h1>
                 ⏳ Duración:{" "}
                 <span className="font-bold text-white">30 min</span>
@@ -76,7 +72,7 @@ const NivelFacil = () => {
           {/* carts de jugadores en partida */}
           <div className="flex mt-8">
             <div className="flex justify-center items-center gap-4 flex-wrap">
-              {Array.from({ length: cantidadJugadores }).map((_, idx) => (
+              {Array.from({ length: 1 }).map((_, idx) => (
                 <Carts key={idx} />
               ))}
             </div>
