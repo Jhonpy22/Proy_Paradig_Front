@@ -1,4 +1,4 @@
-import { api } from "../../../api/apiConfig";
+import api from "../../../api/apiConfig";
 
 export async function createPartida(salaId: number, dificultad: number) {
   const { data } = await api.post("/Partidas", {

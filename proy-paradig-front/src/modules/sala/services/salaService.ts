@@ -1,4 +1,4 @@
-import { api } from "../../../api/apiConfig";
+import api from "../../../api/apiConfig";
 
 export interface CrearSalaRequest {
   nombreJugador: string;
