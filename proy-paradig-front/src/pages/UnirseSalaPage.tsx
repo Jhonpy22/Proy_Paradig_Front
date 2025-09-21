@@ -12,7 +12,7 @@ const UnirseSalaPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const sala = await unirseSala({ nombreJugador, codigoIngreso });
+       await unirseSala({ nombreJugador, codigoIngreso });
       navigate({ to: `/lobby/${codigoIngreso}` });
     } catch (error) {
       console.error("Error al unirse a la sala:", error);
