@@ -1,53 +1,56 @@
-import { useParams } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { getHubConnection } from '../api/signalr';
-import { useGameHub } from '../hooks/useSignalR';
-import type { JugadorSalaDto } from '../models/Index';
-import api from '../api/apiConfig';
+import { useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { getHubConnection } from "../api/signalr";
+import { useGameHub } from "../hooks/useSignalR";
+import type { JugadorSalaDto } from "../models/Index";
+import api from "../api/apiConfig";
+import { Link } from "@tanstack/react-router";
 
 interface SalaResponse {
   jugadores: JugadorSalaDto[];
 }
 
 export default function LobbyPage() {
-  const { salaId } = useParams({ from: '/lobby/$salaId' });
+  const { salaId } = useParams({ from: "/lobby/$salaId" });
   const [jugadores, setJugadores] = useState<JugadorSalaDto[]>([]);
   const [loading, setLoading] = useState(true);
 
   useGameHub({
-      onPlayerJoined: () => {
-      
+    onPlayerJoined: () => {
       cargarJugadores();
-    }
+    },
   });
 
   const cargarJugadores = async () => {
     try {
-      const response = await api.get<SalaResponse>(`/api/salas/codigo/${salaId}`);
+      const response = await api.get<SalaResponse>(
+        `/api/salas/codigo/${salaId}`
+      );
       setJugadores(response.data.jugadores);
       setLoading(false);
     } catch (error) {
-      console.error('Error al cargar jugadores:', error);
+      console.error("Error al cargar jugadores:", error);
       setLoading(false);
     }
   };
 
   useEffect(() => {
     const connection = getHubConnection();
-    
+
     const joinRoom = async () => {
       try {
-        if (connection.state === 'Connected') {
-          await connection.invoke('JoinRoom', salaId);
+        if (connection.state === "Connected") {
+          await connection.invoke("JoinRoom", salaId);
+          console.log(`Unido a la sala ${salaId}`);
         }
         await cargarJugadores();
       } catch (error) {
-        console.error('Error al unirse a la sala:', error);
+        console.error("Error al unirse a la sala:", error);
         setLoading(false);
       }
     };
 
-    if (connection.state === 'Disconnected') {
+    if (connection.state === "Disconnected") {
       connection.start().then(joinRoom);
     } else {
       joinRoom();
