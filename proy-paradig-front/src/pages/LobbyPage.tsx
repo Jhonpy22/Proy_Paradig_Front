@@ -5,7 +5,7 @@ import { useGameHub } from "../hooks/useSignalR";
 import type { JugadorSalaDto } from "../models/Index";
 import api from "../api/apiConfig";
 import { Link } from "@tanstack/react-router";
-import { useSignalRContext } from "../contexts/SignalRContext"; // Ajusta la ruta según tu proyecto
+import { useSignalRContext } from "../contexts/SignalRContext";
 
 interface SalaResponse {
   jugadores: JugadorSalaDto[];
@@ -16,7 +16,12 @@ export default function LobbyPage() {
   const [jugadores, setJugadores] = useState<JugadorSalaDto[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const { idSala, setIdSala } = useSignalRContext(); // Obtén idSala del contexto
+  const { codigoSala, setCodigoSala } = useSignalRContext(); // ← Cambiar 'id' por 'idSala'
+  useEffect(() => {
+    setCodigoSala(salaId);
+  }, [salaId, setCodigoSala]);
+
+  console.log("ID de sala seteado desde LobbyPage:", codigoSala);
 
   useGameHub({
     onPlayerJoined: () => {
@@ -45,8 +50,6 @@ export default function LobbyPage() {
         if (connection.state === "Connected") {
           await connection.invoke("JoinRoom", salaId);
           console.log(`Unido a la sala ${salaId}`);
-          setIdSala(salaId);
-          console.log("Sala ID desde lobby:", salaId); // Verifica que idSala se obtiene correctamente
         }
         await cargarJugadores();
       } catch (error) {

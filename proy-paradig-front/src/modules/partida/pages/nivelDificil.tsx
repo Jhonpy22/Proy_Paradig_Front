@@ -1,5 +1,17 @@
 import Carts from "../hooks/carts";
 import TableroDificil from "../../turnos/hooks/tableroDificil";
+import {
+  useCambiarTurno,
+  useCreatePartida,
+  useGetPartida,
+} from "../hooks/usePartida";
+import { useGameHub } from "../../../hooks/useSignalR";
+import { useEffect, useState } from "react";
+import type { JugadorSalaDto } from "../../../models/Index";
+import api from "../../../api/apiConfig";
+import { getHubConnection } from "../../../api//signalr";
+import type { PartidaDto } from "../../../models/types/partida-types/PartidaDto.types";
+import { useSignalRContext } from "../../../providers/SignalRProvider";
 
 const NivelDificil = () => {
   return (

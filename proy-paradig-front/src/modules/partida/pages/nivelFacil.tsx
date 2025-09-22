@@ -6,12 +6,12 @@ import {
   useGetPartida,
 } from "../hooks/usePartida";
 import { useGameHub } from "../../../hooks/useSignalR";
-import { useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { JugadorSalaDto } from "../../../models/Index";
 import api from "../../../api/apiConfig";
 import { getHubConnection } from "../../../api//signalr";
 import type { PartidaDto } from "../../../models/types/partida-types/PartidaDto.types";
+import { useSignalRContext } from "../../../providers/SignalRProvider";
 
 interface SalaResponse {
   jugadores: JugadorSalaDto[];
@@ -22,11 +22,28 @@ const NivelFacil = () => {
   const { mutate: addTurno } = useCambiarTurno();
   const { data: partida } = useGetPartida(6);
 
-  const [salaId] = useState("S4MMY9AX");
   const [jugadores, setJugadores] = useState<JugadorSalaDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [gameState, setGameState] = useState<PartidaDto | null>(null);
   const [numeroDeJugadores2, setNumeroDeJugadores2] = useState(0);
+
+  const { idSala, dificultad } = useSignalRContext(); // ← Cambiar 'id' por 'idSala'
+  const [salaId] = useState(idSala); // Usar idSala del contexto o un valor por defecto
+
+  // ✅ Mover los console.log dentro de useEffect para evitar repeticiones
+  useEffect(() => {
+    console.log("ID de sala recibido en NivelFacil:", salaId);
+    console.log("Dificultad recibida en NivelFacil:", dificultad);
+  }, [salaId, dificultad]); // Solo se ejecuta cuando cambien estos valores
+
+  useEffect(() => {
+    const nuevaPartida = {
+      salaId: salaId || 0,
+      dificultad: dificultad || 1,
+    };
+    console.log("🎯 Creando partida:", nuevaPartida);
+    addPartida(nuevaPartida);
+  }, []);
 
   useGameHub({
     onPlayerJoined: () => {

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { crearSala } from "../modules/sala/services/salaService";
 import { useNavigate } from "@tanstack/react-router";
+import { useSignalRContext } from "../providers/SignalRProvider";
 
 const CrearSalaPage = () => {
   const [nombreJugador, setNombreJugador] = useState("");
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { idSala, setIdSala } = useSignalRContext();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,6 +19,8 @@ const CrearSalaPage = () => {
         maxJugadores,
       });
       navigate({ to: `/lobby/${sala.codigoIngreso}` });
+      setIdSala(sala.salaId);
+      console.log("Sala creada desde el inicio con ID:", idSala);
     } catch (error) {
       console.error("Error al crear sala:", error);
       alert("Error al crear la sala");
