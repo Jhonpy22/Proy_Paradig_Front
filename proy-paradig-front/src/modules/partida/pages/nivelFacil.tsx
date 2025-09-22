@@ -5,16 +5,86 @@ import {
   useCreatePartida,
   useGetPartida,
 } from "../hooks/usePartida";
+import { useGameHub } from "../../../hooks/useSignalR";
+import { useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import type { JugadorSalaDto } from "../../../models/Index";
+import api from "../../../api/apiConfig";
+import { getHubConnection } from "../../../api//signalr";
+import type { PartidaDto } from "../../../models/types/partida-types/PartidaDto.types";
+
+interface SalaResponse {
+  jugadores: JugadorSalaDto[];
+}
 
 const NivelFacil = () => {
   const { mutate: addPartida } = useCreatePartida();
   const { mutate: addTurno } = useCambiarTurno();
   const { data: partida } = useGetPartida(6);
 
+  const [salaId] = useState("S4MMY9AX");
+  const [jugadores, setJugadores] = useState<JugadorSalaDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [gameState, setGameState] = useState<PartidaDto | null>(null);
+  const [numeroDeJugadores2, setNumeroDeJugadores2] = useState(0);
+
+  useGameHub({
+    onPlayerJoined: () => {
+      cargarJugadores();
+    },
+    onGameUpdated: (updatedGameState) => {
+      console.log(
+        "Estado del juego gameupdated actualizado:",
+        updatedGameState
+      );
+      setGameState(updatedGameState);
+      const numeroDeJugadores = updatedGameState?.jugadores?.length || 0;
+      console.log("Número de jugadores:", numeroDeJugadores);
+      setNumeroDeJugadores2(numeroDeJugadores);
+    },
+  });
+
+  const cargarJugadores = async () => {
+    try {
+      const response = await api.get<SalaResponse>(
+        `/api/salas/codigo/${salaId}`
+      );
+      setJugadores(response.data.jugadores);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error al cargar jugadores:", error);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const connection = getHubConnection();
+
+    const joinRoom = async () => {
+      try {
+        if (connection.state === "Connected") {
+          console.log("Conectado al hub");
+          await connection.invoke("JoinRoom", salaId);
+          console.log(`Unido a la sala ${salaId}`);
+        }
+        await cargarJugadores();
+      } catch (error) {
+        console.error("Error al unirse a la sala:", error);
+        setLoading(false);
+      }
+    };
+
+    if (connection.state === "Disconnected") {
+      connection.start().then(joinRoom);
+    } else {
+      joinRoom();
+    }
+  }, [salaId]);
+
   const onClick = () => {
     const nuevaPartida = {
-      salaId: 15,
-      dificultad: 0,
+      salaId: 34,
+      dificultad: 1,
     };
     console.log("🎯 Creando partida:", nuevaPartida);
     addPartida(nuevaPartida);
@@ -40,13 +110,13 @@ const NivelFacil = () => {
               <h1>
                 🎮 Id de partida:{" "}
                 <span className="font-bold text-white">
-                  {partida?.partidaId || "Cargando..."}
+                  {gameState?.partidaId || "Cargando..."}
                 </span>
               </h1>
               <h1>
                 🏠 Código de sala:{" "}
                 <span className="font-bold text-white">
-                  {partida?.salaCodigo || "Cargando..."}
+                  {salaId || "Cargando..."}
                 </span>
               </h1>
             </div>
@@ -68,8 +138,8 @@ const NivelFacil = () => {
 
           <div className="flex mt-8">
             <div className="flex justify-center items-center gap-4 flex-wrap">
-              {Array.from({ length: 1 }).map((_, idx) => (
-                <Carts key={idx} />
+              {gameState?.jugadores?.map((jugador, idx) => (
+                <Carts key={idx} jugador={jugador} />
               ))}
             </div>
           </div>

@@ -12,6 +12,7 @@ import LobbyPage from "../pages/LobbyPage";
 import NivelFacil from "../modules/partida/pages/nivelFacil";
 import NivelMedio from "../modules/partida/pages/NivelMedio";
 import NivelDificil from "../modules/partida/pages/nivelDificil";
+import SeleccionNivel from "../modules/partida/pages/SeleccionNivel";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -59,6 +60,12 @@ const nivelDificilRoute = createRoute({
   component: NivelDificil,
 });
 
+const seleccionNivelRoute = createRoute({
+  path: "/seleccion-nivel",
+  getParentRoute: () => rootRoute,
+  component: SeleccionNivel,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   crearSalaRoute,
@@ -67,6 +74,7 @@ const routeTree = rootRoute.addChildren([
   nivelFacilRoute,
   nivelMedioRoute,
   nivelDificilRoute,
+  seleccionNivelRoute,
 ]);
 
 export const router = createRouter({ routeTree });

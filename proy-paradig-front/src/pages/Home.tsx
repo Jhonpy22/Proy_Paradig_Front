@@ -1,9 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import NivelFacil from "../modules/partida/pages/NivelFacil";
 
 export default function HomePage() {
-  //return <NivelFacil />;
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white px-4">
       <h1 className="text-4xl font-bold mb-6 text-center">

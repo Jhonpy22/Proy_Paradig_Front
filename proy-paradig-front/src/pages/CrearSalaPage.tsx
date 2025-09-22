@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { crearSala } from "../modules/sala/services/salaService";
 import { useNavigate } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
 
 const CrearSalaPage = () => {
   const [nombreJugador, setNombreJugador] = useState("");
@@ -74,24 +73,6 @@ const CrearSalaPage = () => {
           {loading ? "Creando sala..." : "Crear Sala"}
         </button>
       </form>
-      <Link
-        className="mt-8 bg-green-500 hover:bg-green-600 hover:scale-110 px-6 py-3 rounded-md text-white font-semibold transition-transform"
-        to="/nivel-facil"
-      >
-        Nivel Facil
-      </Link>
-      <Link
-        className="mt-8 bg-yellow-400 hover:bg-yellow-500 hover:scale-110 px-6 py-3 rounded-md text-white font-semibold transition-transform"
-        to="/nivel-medio"
-      >
-        Nivel Medio
-      </Link>
-      <Link
-        className="mt-8 bg-red-500 hover:bg-red-600 hover:scale-110 px-6 py-3 rounded-md text-white font-semibold transition-transform"
-        to="/nivel-dificil"
-      >
-        Nivel Dificil
-      </Link>
     </div>
   );
 };
