@@ -1,9 +1,11 @@
-import { Link } from '@tanstack/react-router';
+import { Link } from "@tanstack/react-router";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white px-4">
-      <h1 className="text-4xl font-bold mb-6 text-center">Bienvenido al juego de memoria!</h1>
+      <h1 className="text-4xl font-bold mb-6 text-center">
+        Bienvenido al juego de memoria!
+      </h1>
       <p className="text-gray-300 mb-10 text-center max-w-md">
         Crea una sala o únete a una ya existente para comenzar a jugar.
       </p>

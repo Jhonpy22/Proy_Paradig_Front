@@ -3,7 +3,6 @@ import { crearSala } from "../modules/sala/services/salaService";
 import { useNavigate } from "@tanstack/react-router";
 
 const CrearSalaPage = () => {
-
   const [nombreJugador, setNombreJugador] = useState("");
   const [maxJugadores, setMaxJugadores] = useState(4);
   const [loading, setLoading] = useState(false);
@@ -34,7 +33,9 @@ const CrearSalaPage = () => {
         className="bg-white shadow-lg rounded-lg p-8 w-full max-w-md"
       >
         <div className="mb-4">
-          <label htmlFor="name" className="block mb-1 font-medium">Tu Nombre</label>
+          <label htmlFor="name" className="block mb-1 font-medium">
+            Tu Nombre
+          </label>
           <input
             id="name"
             type="text"
@@ -47,7 +48,9 @@ const CrearSalaPage = () => {
         </div>
 
         <div className="mb-4">
-          <label htmlFor="max" className="block mb-1 font-medium">Máx. Jugadores</label>
+          <label htmlFor="max" className="block mb-1 font-medium">
+            Máx. Jugadores
+          </label>
           <select
             id="max"
             value={maxJugadores}
@@ -75,4 +78,3 @@ const CrearSalaPage = () => {
 };
 
 export default CrearSalaPage;
-

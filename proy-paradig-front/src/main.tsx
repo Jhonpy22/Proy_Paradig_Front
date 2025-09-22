@@ -2,13 +2,18 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { RouterProvider } from "@tanstack/react-router";
-import { router } from "././router/router";  
+import { router } from "././router/router";
 import { SignalRProvider } from "./providers/SignalRProvider";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <SignalRProvider>
-      <RouterProvider router={router} />
-    </SignalRProvider>
+    <QueryClientProvider client={queryClient}>
+      <SignalRProvider>
+        <RouterProvider router={router} />
+      </SignalRProvider>
+    </QueryClientProvider>
   </StrictMode>
 );
