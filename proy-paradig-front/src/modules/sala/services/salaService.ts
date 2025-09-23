@@ -42,37 +42,58 @@ export async function unirseSala(data: {
 
   console.log("🔍 Respuesta del servidor al unirse:", response.data);
 
-  // Buscar el jugador por nombre para obtener su jugadorId
+  // Buscar el jugador por nombre (case-insensitive y trim) para obtener su jugadorId
   if (response.data && response.data.jugadores) {
     console.log("👥 Jugadores en la respuesta:", response.data.jugadores);
 
-    const jugadorActual = (response.data.jugadores as JugadorSalaBasic[]).find(
-      (jugador) => jugador.nombre === data.nombreJugador
+    const normalize = (s: string) => s?.toLowerCase().trim();
+    const nombreIngresadoNorm = normalize(data.nombreJugador);
+
+    const jugadores = response.data.jugadores as JugadorSalaBasic[];
+    let jugadorActual = jugadores.find(
+      (j) => normalize(j.nombre) === nombreIngresadoNorm
     );
 
-    console.log("🔍 Buscando jugador:", data.nombreJugador);
-    console.log("✅ Jugador encontrado:", jugadorActual);
+    // Fallback: si no hay coincidencia exacta, intentar startsWith (por si backend formatea capitalización)
+    if (!jugadorActual) {
+      jugadorActual = jugadores.find((j) =>
+        normalize(j.nombre).startsWith(nombreIngresadoNorm)
+      );
+    }
+
+    console.log(
+      "🔍 Buscando jugador (normalizado):",
+      nombreIngresadoNorm,
+      "=> encontrado:",
+      jugadorActual
+    );
 
     if (jugadorActual) {
       localStorage.setItem("currentUserId", jugadorActual.jugadorId.toString());
-      localStorage.setItem("currentPlayerName", data.nombreJugador);
-      console.log("💾 Datos guardados en primer intento (POST)");
+      // Guardamos el nombre tal como viene del backend (forma canónica)
+      localStorage.setItem("currentPlayerName", jugadorActual.nombre);
+      console.log("💾 Datos guardados (POST, case-insensitive)");
     } else {
       console.warn(
-        "⚠️ Jugador no encontrado en POST. Intentando re-consultar sala..."
+        "⚠️ Jugador no encontrado en POST. Intentando re-consultar sala (GET)..."
       );
       try {
         const retry = await api.get(`/api/salas/codigo/${data.codigoIngreso}`);
-        const jugadorRetry = (
-          retry.data?.jugadores as JugadorSalaBasic[] | undefined
-        )?.find((j) => j.nombre === data.nombreJugador);
+        const jugadoresRetry = retry.data?.jugadores as
+          | JugadorSalaBasic[]
+          | undefined;
+        const jugadorRetry = jugadoresRetry?.find(
+          (j) => normalize(j.nombre) === nombreIngresadoNorm
+        );
         if (jugadorRetry) {
           localStorage.setItem(
             "currentUserId",
             jugadorRetry.jugadorId.toString()
           );
-          localStorage.setItem("currentPlayerName", data.nombreJugador);
-          console.log("✅ Jugador encontrado en retry GET y guardado");
+          localStorage.setItem("currentPlayerName", jugadorRetry.nombre);
+          console.log(
+            "✅ Jugador encontrado en retry GET y guardado (case-insensitive)"
+          );
         } else {
           console.error("❌ Tampoco se encontró en retry GET");
         }

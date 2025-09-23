@@ -10,7 +10,7 @@ import CrearSalaPage from "../pages/CrearSalaPage";
 import UnirseSalaPage from "../pages/UnirseSalaPage";
 import LobbyPage from "../pages/LobbyPage";
 import NivelFacil from "../modules/partida/pages/nivelFacil";
-import NivelMedio from "../modules/partida/pages/NivelMedio";
+import NivelMedio from "../modules/partida/pages/nivelMedio";
 import NivelDificil from "../modules/partida/pages/nivelDificil";
 import SeleccionNivel from "../modules/partida/pages/SeleccionNivel";
 

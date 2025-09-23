@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { PartidaDto } from "../../../models/types/partida-types/PartidaDto.types";
 import { CopyableCode } from "../../../components/CopyableCode";
 
@@ -21,6 +21,35 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
   const jugadoresCount = gameState?.jugadores?.length || 0;
   const turno = gameState?.numeroTurno || 1;
   const dificultad = dificultadLabel;
+  const [remaining, setRemaining] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!gameState?.iniciadaUtc || !gameState.duracionSegundos) {
+      setRemaining(null);
+      return;
+    }
+    const startMs = Date.parse(gameState.iniciadaUtc);
+    if (isNaN(startMs)) {
+      setRemaining(null);
+      return;
+    }
+
+    const tick = () => {
+      const elapsed = (Date.now() - startMs) / 1000;
+      const rem = Math.max(0, Math.round(gameState.duracionSegundos - elapsed));
+      setRemaining(rem);
+    };
+
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [gameState?.iniciadaUtc, gameState?.duracionSegundos]);
+
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
 
   return (
     <div className="w-full flex flex-col gap-4">
@@ -56,6 +85,22 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
             <h3 className="text-sm font-semibold tracking-wider text-gray-300 uppercase mb-1">Estado</h3>
             <p className="text-lg font-bold text-emerald-300 flex items-center gap-2">Turno #{turno}</p>
             <div className="text-xs text-gray-400 mt-1 flex items-center gap-1">👥 {jugadoresCount} jugadores</div>
+            {remaining !== null && (
+              <div className="mt-2">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-gray-400 mb-1">
+                  <span className="flex items-center gap-1">⏳ Tiempo</span>
+                  <span className={`font-semibold ${remaining <= 10 ? 'text-red-400 animate-pulse' : 'text-gray-300'}`}>{formatTime(remaining)}</span>
+                </div>
+                <div className="h-2 w-full bg-gray-700/60 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 transition-all duration-1000"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, (remaining / (gameState?.duracionSegundos || 1)) * 100))}%`
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

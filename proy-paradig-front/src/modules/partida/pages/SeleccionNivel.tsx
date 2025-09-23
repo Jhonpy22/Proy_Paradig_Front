@@ -1,10 +1,9 @@
-import { Link, useParams, useNavigate } from "@tanstack/react-router";
+import { useParams, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import api from "../../../api/apiConfig";
 import type { JugadorSalaDto } from "../../../models/Index";
 import { useGameHub } from "../../../hooks/useSignalR";
 import { createPartida } from "../services/PartidaService";
-import { showLocalStorageState } from "../../../utils/localStorageDebug";
 
 interface SalaResponse {
   salaId: number;

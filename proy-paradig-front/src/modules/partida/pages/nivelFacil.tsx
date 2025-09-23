@@ -110,11 +110,6 @@ const NivelFacil = () => {
     navigate({ to: '/' });
   };
 
-  const handlePlayAgain = () => {
-    setShowResults(false);
-    // Navegar a la raíz según requerimiento (antes: /seleccion-nivel/${salaId})
-    navigate({ to: '/' });
-  };
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center gap-6 bg-gradient-to-br from-gray-950 via-slate-900 to-gray-900 text-white px-4 py-6">
@@ -150,7 +145,6 @@ const NivelFacil = () => {
           ranking={finalRanking}
           motivo={gameEndReason}
           onClose={handleCloseResults}
-          onPlayAgain={handlePlayAgain}
         />
       )}
     </div>

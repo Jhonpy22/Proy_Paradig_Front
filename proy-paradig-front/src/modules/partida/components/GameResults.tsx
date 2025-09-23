@@ -5,10 +5,9 @@ interface GameResultsProps {
   ranking: PartidaJugadorDto[];
   motivo?: string;
   onClose: () => void;
-  onPlayAgain?: () => void;
 }
 
-const GameResults = ({ ranking, motivo = "¡Juego completado!", onClose, onPlayAgain }: GameResultsProps) => {
+const GameResults = ({ ranking, motivo = "¡Juego completado!", onClose }: GameResultsProps) => {
   const [showDetails, setShowDetails] = useState(false);
   const ganador = ranking[0];
 
