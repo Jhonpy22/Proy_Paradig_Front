@@ -43,25 +43,25 @@ const lobbyRoute = createRoute({
 });
 
 const nivelFacilRoute = createRoute({
-  path: "/nivel-facil",
+  path: "/nivel-facil/$salaId",
   getParentRoute: () => rootRoute,
   component: NivelFacil,
 });
 
 const nivelMedioRoute = createRoute({
-  path: "/nivel-medio",
+  path: "/nivel-medio/$salaId",
   getParentRoute: () => rootRoute,
   component: NivelMedio,
 });
 
 const nivelDificilRoute = createRoute({
-  path: "/nivel-dificil",
+  path: "/nivel-dificil/$salaId",
   getParentRoute: () => rootRoute,
   component: NivelDificil,
 });
 
 const seleccionNivelRoute = createRoute({
-  path: "/seleccion-nivel",
+  path: "/seleccion-nivel/$salaId",
   getParentRoute: () => rootRoute,
   component: SeleccionNivel,
 });

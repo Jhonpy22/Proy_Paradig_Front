@@ -1,6 +1,7 @@
 import type { Dificultad } from "../../common/EstadoDificultad";
 import type { EstadoPartida } from "../../common/EstadoPartida";
 import type { PartidaJugadorDto } from "./PartidaJugadorDto.types";
+import type { CartaTableroDto } from "./CartaTableroDto.types";
 
 export interface PartidaDto {
     partidaId: number;
@@ -16,4 +17,5 @@ export interface PartidaDto {
     ganadorId: number | null;
     puntajeGanador: number | null;
     jugadores: PartidaJugadorDto[];
+    tablero: CartaTableroDto[];
 }

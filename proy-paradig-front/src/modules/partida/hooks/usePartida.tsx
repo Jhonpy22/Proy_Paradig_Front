@@ -20,7 +20,7 @@ export function useCreatePartida() {
 
     // 2) En éxito, puedes cachear los datos de la partida
     onSuccess: () => {
-      queryClient.invalidateQueries(["partidas"]);
+      queryClient.invalidateQueries({ queryKey: ["partidas"] });
     },
 
     // 3) En error, muestra el error
@@ -48,7 +48,7 @@ export function useCambiarTurno() {
 
     // 2) En éxito, puedes cachear los datos de la partida
     onSuccess: () => {
-      queryClient.invalidateQueries(["partidas"]);
+      queryClient.invalidateQueries({ queryKey: ["partidas"] });
     },
 
     // 3) En error, muestra el error

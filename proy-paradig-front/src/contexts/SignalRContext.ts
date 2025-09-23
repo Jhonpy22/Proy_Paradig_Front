@@ -10,10 +10,6 @@ export const SignalRContext = createContext<SignalRContextType | undefined>(
 
 export const useSignalRContext = () => {
   const [idSala, setIdSala] = useState<number | null>(null);
-  useEffect(() => {
-    // Mostrar el alert solo una vez cuando el componente se monta
-    alert("el idSala desde el seleccion nivel es: " + idSala);
-  }, [idSala]); // Dependencia para que se ejecute solo si idSala cambia
 
   const context = useContext(SignalRContext);
   if (!context)

@@ -13,6 +13,7 @@ type GameEndedNotification = {
 type GameHubEvents = {
   onPlayerJoined?: (playerName: string) => void;
   onGameUpdated?: (gameState: PartidaDto) => void;
+  onGameStarted?: (gameData: { salaId: string; nivel: string; redirectUrl: string }) => void;
   onTurnChanged?: (nextPlayerName: string) => void;
   onGameEnded?: (finalState: PartidaDto | GameEndedNotification) => void;
   onRankingUpdated?: (rankingData: { Ranking: PartidaJugadorDto[] }) => void;
@@ -23,13 +24,17 @@ export function useGameHub(events: GameHubEvents, roomId?: string) {
     const connection = getHubConnection();
 
     const setupConnection = async () => {
-      if (connection.state === "Disconnected") {
-        await connection.start();
-      }
+      try {
+        if (connection.state === "Disconnected") {
+          await connection.start();
+        }
 
-      // Unirse al grupo de la sala si se proporciona roomId
-      if (roomId) {
-        await connection.invoke("JoinRoom", roomId);
+        // Verificar que la conexión esté realmente establecida antes de invocar
+        if (connection.state === "Connected" && roomId) {
+          await connection.invoke("JoinRoom", roomId);
+        }
+      } catch (error) {
+        console.error("Error en conexión SignalR:", error);
       }
 
       // Configurar eventos
@@ -37,6 +42,8 @@ export function useGameHub(events: GameHubEvents, roomId?: string) {
         connection.on("PlayerJoined", events.onPlayerJoined);
       if (events.onGameUpdated)
         connection.on("GameUpdated", events.onGameUpdated);
+      if (events.onGameStarted)
+        connection.on("GameStarted", events.onGameStarted);
       if (events.onTurnChanged)
         connection.on("TurnChanged", events.onTurnChanged);
       if (events.onGameEnded) {
@@ -51,6 +58,7 @@ export function useGameHub(events: GameHubEvents, roomId?: string) {
     return () => {
       connection.off("PlayerJoined");
       connection.off("GameUpdated");
+      connection.off("GameStarted");
       connection.off("TurnChanged");
       connection.off("GameEnded");
       connection.off("RankingUpdated");

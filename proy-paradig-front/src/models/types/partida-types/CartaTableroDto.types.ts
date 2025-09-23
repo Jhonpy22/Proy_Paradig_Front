@@ -1,5 +1,5 @@
 export interface CartaTableroDto {
     indice: number;
-    clavePareja: string;
+    clavePareja: number;
     estaEmparejada: boolean;
 }

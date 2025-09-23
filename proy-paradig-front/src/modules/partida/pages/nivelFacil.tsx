@@ -1,166 +1,159 @@
-import Carts from "../hooks/carts";
-import TableroFacil from "../../turnos/hooks/tableroFacil";
-import {
-  useCambiarTurno,
-  useCreatePartida,
-  useGetPartida,
-} from "../hooks/usePartida";
+import { PlayerCard } from "../components/PlayerCard";
+import GameHeader from "../components/GameHeader";
+import GameResults from "../components/GameResults";
+import TableroFacilConectado from "../../turnos/hooks/tableroFacilConectado";
 import { useGameHub } from "../../../hooks/useSignalR";
-import { useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import type { JugadorSalaDto } from "../../../models/Index";
+import { useParams, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, useCallback } from "react";
 import api from "../../../api/apiConfig";
 import { getHubConnection } from "../../../api//signalr";
 import type { PartidaDto } from "../../../models/types/partida-types/PartidaDto.types";
-
-interface SalaResponse {
-  jugadores: JugadorSalaDto[];
-}
+import type { PartidaJugadorDto } from "../../../models/types/partida-types/PartidaJugadorDto.types";
 
 const NivelFacil = () => {
-  const { mutate: addPartida } = useCreatePartida();
-  const { mutate: addTurno } = useCambiarTurno();
-  const { data: partida } = useGetPartida(6);
-
-  const [salaId] = useState("S4MMY9AX");
-  const [jugadores, setJugadores] = useState<JugadorSalaDto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { salaId } = useParams({ from: "/nivel-facil/$salaId" });
+  const navigate = useNavigate();
+  const [partidaId, setPartidaId] = useState<number | null>(null);
   const [gameState, setGameState] = useState<PartidaDto | null>(null);
-  const [numeroDeJugadores2, setNumeroDeJugadores2] = useState(0);
+  const [, setSalaIdFromAPI] = useState<number | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [nombreJugadorActual, setNombreJugadorActual] = useState<string>("");
+
+  // Estados para resultados finales
+  const [showResults, setShowResults] = useState(false);
+  const [finalRanking, setFinalRanking] = useState<PartidaJugadorDto[]>([]);
+  const [gameEndReason, setGameEndReason] = useState<string>("");
+
+  const cargarJugadores = useCallback(async () => {
+    if (!salaId) return;
+    try {
+      const salaResponse = await api.get(`/api/salas/codigo/${salaId}`);
+      if (salaResponse.data?.salaId) {
+        setSalaIdFromAPI(salaResponse.data.salaId);
+      }
+      const storedUserId = localStorage.getItem('currentUserId');
+      const storedPlayerName = localStorage.getItem('currentPlayerName');
+      if (storedUserId) setCurrentUserId(parseInt(storedUserId));
+      if (storedPlayerName) setNombreJugadorActual(storedPlayerName);
+    } catch (e) {
+      console.error('Error al cargar datos de sala:', e);
+    }
+  }, [salaId]);
 
   useGameHub({
-    onPlayerJoined: () => {
-      cargarJugadores();
-    },
+    onPlayerJoined: () => cargarJugadores(),
     onGameUpdated: (updatedGameState) => {
-      console.log(
-        "Estado del juego gameupdated actualizado:",
-        updatedGameState
-      );
       setGameState(updatedGameState);
-      const numeroDeJugadores = updatedGameState?.jugadores?.length || 0;
-      console.log("Número de jugadores:", numeroDeJugadores);
-      setNumeroDeJugadores2(numeroDeJugadores);
-    },
-  });
+      if (updatedGameState?.partidaId) setPartidaId(updatedGameState.partidaId);
 
-  const cargarJugadores = async () => {
-    try {
-      const response = await api.get<SalaResponse>(
-        `/api/salas/codigo/${salaId}`
-      );
-      setJugadores(response.data.jugadores);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error al cargar jugadores:", error);
-      setLoading(false);
+      // Debug: verificar si todas las parejas están encontradas
+      if (updatedGameState?.tablero) {
+        const todasEmparejadas = updatedGameState.tablero.every(carta => carta.estaEmparejada);
+        console.log("🔍 Estado del tablero:", {
+          totalCartas: updatedGameState.tablero.length,
+          cartasEmparejadas: updatedGameState.tablero.filter(c => c.estaEmparejada).length,
+          todasEmparejadas,
+          estado: updatedGameState.estado
+        });
+      }
+    },
+    onGameEnded: (finalState) => {
+      console.log("🏁 Juego finalizado:", finalState);
+      if (typeof finalState === 'object' && 'jugadores' in finalState) {
+        // Es un PartidaDto
+        const ranking = finalState.jugadores?.sort((a, b) => b.puntaje - a.puntaje) || [];
+        setFinalRanking(ranking);
+        setGameEndReason("¡Todas las parejas encontradas!");
+        setShowResults(true);
+      }
+    },
+    onRankingUpdated: (rankingData) => {
+      console.log("🏆 Ranking actualizado:", rankingData);
+      if (rankingData.Ranking) {
+        setFinalRanking(rankingData.Ranking);
+        setGameEndReason("¡Juego completado!");
+        setShowResults(true);
+      }
     }
-  };
+  });
 
   useEffect(() => {
     const connection = getHubConnection();
-
     const joinRoom = async () => {
       try {
-        if (connection.state === "Connected") {
-          console.log("Conectado al hub");
-          await connection.invoke("JoinRoom", salaId);
-          console.log(`Unido a la sala ${salaId}`);
+        if (connection.state === 'Connected') {
+          await connection.invoke('JoinRoom', salaId);
         }
         await cargarJugadores();
       } catch (error) {
-        console.error("Error al unirse a la sala:", error);
-        setLoading(false);
+        console.error('Error al unirse a la sala:', error);
       }
     };
-
-    if (connection.state === "Disconnected") {
+    if (connection.state === 'Disconnected') {
       connection.start().then(joinRoom);
     } else {
       joinRoom();
     }
-  }, [salaId]);
+  }, [salaId, cargarJugadores]);
 
-  const onClick = () => {
-    const nuevaPartida = {
-      salaId: 34,
-      dificultad: 1,
-    };
-    console.log("🎯 Creando partida:", nuevaPartida);
-    addPartida(nuevaPartida);
+  useEffect(() => {
+    if (gameState && currentUserId && !nombreJugadorActual) {
+      const jugadorActual = gameState.jugadores?.find(j => j.jugadorId === currentUserId);
+      if (jugadorActual) setNombreJugadorActual(jugadorActual.nombre);
+    }
+  }, [gameState, currentUserId, nombreJugadorActual]);
+
+  // Funciones para manejar los resultados finales
+  const handleCloseResults = () => {
+    setShowResults(false);
+    // Navegar a la raíz según requerimiento (antes: /lobby/${salaId})
+    navigate({ to: '/' });
   };
 
-  const onClickTurno = () => {
-    const turno = {
-      partidaId: 8,
-      nombreJugador: "joe",
-      indice: 1,
-    };
-    console.log("🎯 Enviando turno:", turno);
-    addTurno(turno);
+  const handlePlayAgain = () => {
+    setShowResults(false);
+    // Navegar a la raíz según requerimiento (antes: /seleccion-nivel/${salaId})
+    navigate({ to: '/' });
   };
 
   return (
-    <>
-      <div className="min-h-screen w-full flex flex-col items-center gap-2 bg-gray-900 text-white px-4 py-2">
-        <div className="flex flex-col bg-gray-800/70 backdrop-blur-md rounded-2xl shadow-xl items-center justify-center w-full h-full max-w-7xl py-3 px-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-6">
-            {/* Usar datos REALES */}
-            <div className="flex flex-col text-gray-300">
-              <h1>
-                🎮 Id de partida:{" "}
-                <span className="font-bold text-white">
-                  {gameState?.partidaId || "Cargando..."}
-                </span>
-              </h1>
-              <h1>
-                🏠 Código de sala:{" "}
-                <span className="font-bold text-white">
-                  {salaId || "Cargando..."}
-                </span>
-              </h1>
-            </div>
-
-            <div className="hover:scale-110 flex flex-col items-center justify-center bg-gray-700 rounded-xl px-4 py-2 shadow-md">
-              <h1 className="text-lg font-bold text-green-400">Nivel Fácil</h1>
-              <p className="text-sm text-gray-400">4X2</p>
-            </div>
-
-            <div className="flex flex-col text-gray-300 text-right">
-              <h1>
-                📊 Estado:{" "}
-                <span className="font-bold text-white">
-                  {partida?.estado || "Cargando..."}
-                </span>
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex mt-8">
-            <div className="flex justify-center items-center gap-4 flex-wrap">
-              {gameState?.jugadores?.map((jugador, idx) => (
-                <Carts key={idx} jugador={jugador} />
-              ))}
-            </div>
+    <div className="min-h-screen w-full flex flex-col items-center gap-6 bg-gradient-to-br from-gray-950 via-slate-900 to-gray-900 text-white px-4 py-6">
+      <div className="w-full max-w-7xl flex flex-col gap-8">
+        <GameHeader
+          salaCodigo={salaId}
+          dificultadLabel="Nivel Fácil"
+          dimension="4 x 2"
+          gameState={gameState}
+          jugadorActualNombre={nombreJugadorActual}
+        />
+        <div className="w-full overflow-x-auto pb-2">
+          <div className="flex gap-4 min-w-max">
+            {gameState?.jugadores?.map(j => (
+              <PlayerCard key={j.jugadorId} jugador={j} gameState={gameState} />
+            ))}
           </div>
         </div>
-        <TableroFacil />
+        <div className="flex justify-center">
+          {partidaId && nombreJugadorActual && (
+            <TableroFacilConectado
+              partidaId={partidaId}
+              nombreJugador={nombreJugadorActual}
+              gameState={gameState}
+            />
+          )}
+        </div>
       </div>
-      <input type="number" />
-      <button
-        className="bg-blue-500 text-white px-4 py-2 rounded"
-        onClick={onClick}
-      >
-        Crear Partida
-      </button>
-      <button
-        className="bg-blue-500 text-white px-4 py-2 rounded"
-        onClick={onClickTurno}
-        disabled={!partida} // Deshabilitar hasta tener partida
-      >
-        Turno {partida ? `(ID: ${partida.partidaId})` : "(Sin partida)"}
-      </button>
-    </>
+
+      {/* Pantalla de resultados finales */}
+      {showResults && finalRanking.length > 0 && (
+        <GameResults
+          ranking={finalRanking}
+          motivo={gameEndReason}
+          onClose={handleCloseResults}
+          onPlayAgain={handlePlayAgain}
+        />
+      )}
+    </div>
   );
 };
 
